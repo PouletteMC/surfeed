@@ -1,0 +1,28 @@
+# Example unit for a replica's local single-node SurrealDB instance,
+# referenced by surfeed-apply.service. Optional convenience — adjust the
+# backend path/flags to match how you actually run SurrealDB, or drop this
+# file if you manage it another way (a container, the vendor's own unit).
+
+[Unit]
+Description=SurrealDB (surfeed replica database)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=surrealdb
+Group=surrealdb
+# SURREAL_USER / SURREAL_PASS in this env file, not a --pass flag —
+# flag values are visible to anyone on the box via `ps`.
+EnvironmentFile=/etc/surrealdb/surrealdb.env
+ExecStart=/usr/local/bin/surreal start --bind 127.0.0.1:8000 rocksdb:/var/lib/surrealdb/data.db
+Restart=on-failure
+RestartSec=5s
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/surrealdb
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,36 @@
+# surfeed capture — runs on the primary host.
+#
+# Install:
+#   sudo cp surfeed-capture.service /etc/systemd/system/
+#   sudo mkdir -p /etc/surfeed && sudo cp capture.yaml /etc/surfeed/
+#   sudo useradd --system --no-create-home surfeed   # if it doesn't exist yet
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now surfeed-capture
+
+[Unit]
+Description=surfeed capture (SurrealDB change-feed capture)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=surfeed
+Group=surfeed
+ExecStart=/usr/local/bin/surfeed capture -config /etc/surfeed/capture.yaml
+Restart=on-failure
+RestartSec=5s
+
+# Secrets belong in an env file, not in capture.yaml, if you'd rather keep
+# them out of the config file entirely:
+# EnvironmentFile=/etc/surfeed/capture.env
+
+# Hardening. Loosen only if your deployment genuinely needs to (e.g. a
+# non-loopback metrics listen address may need CAP_NET_BIND_SERVICE below
+# port 1024 — the default config here doesn't).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

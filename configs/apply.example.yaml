@@ -1,0 +1,31 @@
+# Example config for `surfeed apply`, run on each replica alongside its
+# local NATS leaf node and SurrealDB instance. Copy to
+# /etc/surfeed/apply.yaml, fill in real values, and give every replica a
+# unique replica_id.
+
+log_level: info
+
+nats:
+  url: "nats://127.0.0.1:4222"     # the LOCAL leaf node, not the hub directly
+  stream: "SURFEED_CHANGES"        # must match the capture side
+  # subject_prefix: "surfeed.changes"
+  # snapshot_bucket: "SURFEED_CHANGES_SNAPSHOTS"
+
+metrics:
+  listen_addr: "127.0.0.1:9641"
+
+# Unique per replica — becomes the JetStream durable consumer name, so
+# reusing an ID across two different replicas would have them split a
+# single stream of changes between them instead of each getting everything.
+replica_id: "homelab-1"
+
+surreal:
+  url: "http://127.0.0.1:8000"
+  namespace: "example_ns"
+  database: "example_db"
+  username: "root"
+  password: ""   # prefer SURFEED_APPLY_SURREAL_PASSWORD env var instead
+
+retention:
+  window: "72h"
+  safety_factor: 0.8

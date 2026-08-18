@@ -1,0 +1,38 @@
+# surfeed apply — runs on each replica host, alongside its local NATS leaf
+# node and SurrealDB instance.
+#
+# Install:
+#   sudo cp surfeed-apply.service /etc/systemd/system/
+#   sudo mkdir -p /etc/surfeed && sudo cp apply.yaml /etc/surfeed/
+#   sudo useradd --system --no-create-home surfeed   # if it doesn't exist yet
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now surfeed-apply
+#
+# Order this after the local leaf node and SurrealDB instance are up —
+# either give those their own systemd units and list them in After=/Wants=
+# below, or (simpler, and what Restart=on-failure is for anyway) just let
+# surfeed apply retry its own connections until they're reachable.
+
+[Unit]
+Description=surfeed apply (SurrealDB replica change apply)
+After=network-online.target nats-leaf.service surrealdb.service
+Wants=network-online.target
+Requires=nats-leaf.service surrealdb.service
+
+[Service]
+Type=simple
+User=surfeed
+Group=surfeed
+ExecStart=/usr/local/bin/surfeed apply -config /etc/surfeed/apply.yaml
+Restart=on-failure
+RestartSec=5s
+
+# EnvironmentFile=/etc/surfeed/apply.env
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

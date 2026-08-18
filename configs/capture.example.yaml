@@ -1,0 +1,38 @@
+# Example config for `surfeed capture`, run on (or near) the primary.
+# Copy to /etc/surfeed/capture.yaml and fill in real values, or leave
+# credentials here empty and set them via env vars instead — see README.
+
+log_level: info
+
+nats:
+  url: "nats://hub.example.invalid:4222"
+  stream: "SURFEED_CHANGES"        # default shown; usually fine to leave unset
+  # subject_prefix: "surfeed.changes"
+  # snapshot_bucket: "SURFEED_CHANGES_SNAPSHOTS"
+  # creds_file: "/etc/surfeed/nats.creds"
+
+metrics:
+  listen_addr: "127.0.0.1:9640"
+
+primary:
+  url: "http://127.0.0.1:8000"
+  namespace: "example_ns"
+  database: "example_db"
+  username: "root"
+  password: ""   # prefer SURFEED_CAPTURE_PRIMARY_PASSWORD env var instead
+
+# Every table listed here must already have a change feed defined on the
+# primary, e.g.:  DEFINE TABLE orders CHANGEFEED 3d;
+tables:
+  - "orders"
+  - "customers"
+
+poll_interval: "2s"
+
+retention:
+  # Should match (or be <=) the CHANGEFEED duration on your tables above.
+  window: "72h"
+  # Resync triggers once watermark age exceeds window * safety_factor —
+  # i.e. here, once capture has been unable to confirm it's caught up for
+  # more than ~57.6h.
+  safety_factor: 0.8

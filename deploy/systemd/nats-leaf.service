@@ -1,0 +1,23 @@
+# Example unit for the NATS leaf node referenced by surfeed-apply.service.
+# Optional convenience — if you already run NATS another way (a package's
+# own unit, a container, etc.), use that instead and drop this file.
+#
+# Install:
+#   sudo cp nats-leaf.service /etc/systemd/system/
+#   sudo mkdir -p /etc/nats && sudo cp leaf.conf /etc/nats/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now nats-leaf
+
+[Unit]
+Description=NATS leaf node (surfeed replica transport)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/nats-server --config /etc/nats/leaf.conf
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
